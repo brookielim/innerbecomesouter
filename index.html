@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inner Becomes Outer</title>
+
+<style>
+@font-face {
+  font-family: "Acumin";
+  src: url("AcuminVariableConcept.otf");
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #fff;
+  font-family: "Acumin", Helvetica, Arial, sans-serif;
+  overflow: hidden;
+}
+
+.page {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+
+/* 🔥 타이틀 위로 */
+.title {
+  width: 66vw;
+  max-width: 1100px;
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+
+.carousel {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 120px;
+}
+
+.stage {
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 120px;
+}
+
+/* FRAME */
+.card-frame {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.main-frame {
+  width: 560px;
+  height: 720px;
+}
+
+.side-frame {
+  width: 360px;
+  height: 500px;
+  opacity: 0.35;
+  filter: blur(1px);
+}
+
+/* 이미지 확대 */
+.persona-img {
+  width: 1500px;
+  max-width: none;
+  transform: scale(0.8);
+  transition: transform 0.3s ease;
+}
+
+.main-frame:hover .persona-img {
+  transform: scale(0.9);
+}
+
+.side-frame .persona-img {
+  transform: scale(0.65);
+}
+
+/* arrows */
+.arrow {
+  position: fixed;
+  top: 57%;
+  transform: translateY(-50%);
+  font-size: 90px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #111;
+  z-index: 10;
+}
+
+.left-arrow { left: 70px; }
+.right-arrow { right: 70px; }
+
+/* POPUP */
+.popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.popup.active { display: flex; }
+
+/* 🔥 팝업 크기 줄임 */
+.popup-box {
+  position: relative;
+  width: 70vw;
+  max-width: 1100px;
+}
+
+.popup-image {
+  width: 100%;
+  display: block;
+}
+
+/* 🔥 보이지 않는 클릭 영역 (이미지 X 위치에 맞춤) */
+.close {
+  position: absolute;
+  top: 30px;     /* 🔥 이거 위치 미세조정 가능 */
+  right: 40px;
+  width: 80px;
+  height: 80px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 999;
+}
+</style>
+</head>
+
+<body>
+<main class="page">
+
+<img class="title" src="title.png">
+
+<button class="arrow left-arrow" onclick="prevPersona()">‹</button>
+<button class="arrow right-arrow" onclick="nextPersona()">›</button>
+
+<section class="carousel">
+  <div class="stage">
+    <div class="card-frame side-frame" onclick="openPersona(-1)">
+      <img id="leftCard" class="persona-img">
+    </div>
+
+    <div class="card-frame main-frame" onclick="openPersona(0)">
+      <img id="mainCard" class="persona-img">
+    </div>
+
+    <div class="card-frame side-frame" onclick="openPersona(1)">
+      <img id="rightCard" class="persona-img">
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div id="popup" class="popup">
+  <div class="popup-box">
+    <button class="close" onclick="closePopup()"></button>
+    <img id="popupImg" class="popup-image">
+  </div>
+</div>
+
+<script>
+const personas = [
+  "persona1.png",
+  "persona2.png",
+  "persona3.png",
+  "persona4.png",
+  "persona5.png"
+];
+
+const pops = [
+  "pop1.png",
+  "pop2.png",
+  "pop3.png",
+  "pop4.png",
+  "pop5.png"
+];
+
+let current = 0;
+
+function updateCarousel() {
+  const left = (current - 1 + personas.length) % personas.length;
+  const right = (current + 1) % personas.length;
+
+  leftCard.src = personas[left];
+  mainCard.src = personas[current];
+  rightCard.src = personas[right];
+}
+
+function nextPersona() {
+  current = (current + 1) % personas.length;
+  updateCarousel();
+}
+
+function prevPersona() {
+  current = (current - 1 + personas.length) % personas.length;
+  updateCarousel();
+}
+
+function openPersona(offset) {
+  const index = (current + offset + personas.length) % personas.length;
+  popupImg.src = pops[index];
+  popup.classList.add("active");
+}
+
+function closePopup() {
+  popup.classList.remove("active");
+}
+
+updateCarousel();
+</script>
+
+</body>
+</html>
